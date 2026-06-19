@@ -4,7 +4,7 @@
 
 ## 背景
 
-FlyEnv 当前在启动服务、调用 Helper、同步环境、运行用户代码和打开终端时，会生成不少 `.cmd`、`.ps1`、`.sh` 包装脚本，再通过 shell 或 PowerShell 执行。Windows 上这类临时执行文件容易被杀毒软件拦截，导致服务启动、环境同步或 Helper 操作失败。
+FlyEnv 在启动服务、调用 Helper、同步运行环境、执行用户代码、唤起终端时，会生成大量 .cmd、.ps1、.sh 临时包装脚本，交由 Shell / PowerShell 执行。在 Windows 系统中，这类临时脚本极易被杀毒软件拦截，进而造成服务启动失败、环境同步异常、Helper 功能调用报错等问题。
 
 本方案的目标是减少“执行命令时临时落地脚本文件”的行为。业务上必须持久化的文件不纳入清理范围，例如日志、PID 文件、用户源码、计划任务配置和用户显式选择的脚本文件。
 
@@ -87,7 +87,7 @@ FlyEnv 当前在启动服务、调用 Helper、同步环境、运行用户代码
 
 ~~### 方案 A：局部替换热点~~
 
-直接把当前最容易触发杀软的 `.ps1/.cmd` 生成点替换成 `-EncodedCommand` 或 `spawn`。
+直接替换易触发杀毒拦截的 .ps1/.cmd 生成逻辑，改用 -EncodedCommand 或原生 spawn 方式执行命令。
 
 优点：
 
@@ -275,7 +275,7 @@ FlyEnv 当前在启动服务、调用 Helper、同步环境、运行用户代码
 
 ## 风险点
 
-1. 部分服务可能依赖 cmd 的 `start /B` 行为。迁移时需要逐个验证 Windows 服务模块。
+1. 部分服务依赖 cmd start /B 后台运行逻辑，迁移改造时需逐个验证全部 Windows 服务模块，保证行为不变。
 2. 当前很多 `execArgs` 是字符串，不是数组。直接 spawn 前需要明确哪些模块可以安全拆分参数，哪些模块必须继续走 shell inline。
 3. PowerShell `Start-Process -ArgumentList` 和 Node `spawn(args)` 的参数解析行为不同，需要覆盖带空格路径、引号、特殊字符。
 4. UAC 场景如果不用常驻 Helper，很难在不写中间文件的情况下捕获 stdout/stderr。FlyEnv 已有 Go Helper，后续提权命令应优先走 Helper。
