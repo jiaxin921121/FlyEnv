@@ -1,6 +1,6 @@
 # FlyEnv Helper Contract
 
-`helper-contract.json` is the machine-readable contract for the Go helper API.
+helper-contract.json is the machine-readable contract file for the Go helper API.
 
 The contract is validated by:
 
